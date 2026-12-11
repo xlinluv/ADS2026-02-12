@@ -94,6 +94,7 @@ public class SourceScannerC {
         String normalized = normalizeSpaces(withoutHeaders).trim();
 
         String relativePath = root.relativize(file).toString();
+        //пара(относительный путь, очищенная строка кода)
         files.add(new FileData(relativePath, normalized));
     }
 
@@ -223,17 +224,22 @@ public class SourceScannerC {
         return sb.toString();
     }
 
+    //алгоритм Левенштейна
     private static boolean isCopy(String s1, String s2, int threshold) {
         int n = s1.length();
         int m = s2.length();
 
+        //1. разница длин строк >= 10, сразу нет
         if (Math.abs(n - m) >= threshold) {
             return false;
         }
+        //полностью совпадают
         if (s1.equals(s2)) {
             return true;
         }
 
+        //2. отрезаем одинаковое начало и конец
+        //запускаем алгоритм только на различающейся середине
         int prefixLen = 0;
         int minLen = Math.min(n, m);
         while (prefixLen < minLen && s1.charAt(prefixLen) == s2.charAt(prefixLen)) {
@@ -267,6 +273,7 @@ public class SourceScannerC {
             len2 = tmpLen;
         }
 
+        //3. считаем только узкую диагональную
         int k = threshold - 1;
         int[] prev = new int[len1 + 1];
         int[] curr = new int[len1 + 1];
@@ -304,6 +311,7 @@ public class SourceScannerC {
                 curr[to + 1] = threshold;
             }
 
+            //досрочный выход: если даже минимум в строке >= 10, то в конце точно будет >= 10
             if (minInRow >= threshold) {
                 return false;
             }
